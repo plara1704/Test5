@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สนับสนุนปลาร้า | PLARAA</title>
+<meta name="theme-color" content="#FDF1F6">
+
+<!-- ฟอนต์เดียวทั้งหน้า (Google Fonts) เปลี่ยนฟอนต์ได้ที่ตัวแปร --font-main ใน CSS ด้านล่าง -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script>document.documentElement.classList.add('js');</script>
+
+<style>
+  /* ============ ตัวแปรสี/ฟอนต์ (แก้ที่นี่ที่เดียว) ============ */
+  :root{
+    --bg-top:#FEF4F8;
+    --bg-bottom:#FCE9F1;
+    --card:#FFFDFE;
+
+    --pink:#EE6FA7;          /* ชมพูหลัก (หัวข้อ/ตัวเน้น) */
+    --pink-strong:#F0629F;   /* ป้าย "สำคัญ" */
+    --pink-soft:#F9D5E4;     /* ขอบอ่อน */
+    --pink-pale:#FDE8F0;     /* พื้นกล่องชมพู */
+    --dash:#E873AB;          /* เส้นประ */
+
+    --brown:#5A3E33;         /* ตัวหนังสือหลัก */
+    --brown-title:#4F362C;
+    --tan:#B99985;           /* ตัวหนังสือรอง */
+    --copy-text:#7B4B33;
+
+    /* ฟอนต์เดียวทั้งหน้า */
+    --font-main:'Prompt','Noto Sans Thai',system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    font-family:var(--font-main);
+    color:var(--brown);
+    background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-bottom) 100%);
+    padding:23px 16px 56px;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit}
+  svg{overflow:visible}
+
+  /* ============ หัวใจ/ดาว ลอยเบาๆ (ตำแหน่งและขนาดตามรูปอ้างอิง) ============ */
+  .deco-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .deco{
+    position:absolute;
+    left:calc(var(--x) - var(--s) / 2);   /* --x --y คือจุดกึ่งกลางของตัวมัน */
+    top:calc(var(--y) - var(--s) / 2);
+    width:var(--s);height:var(--s);
+    color:var(--c);
+    opacity:var(--o,1);
+    animation:float var(--d,6s) ease-in-out var(--delay,0s) infinite alternate;
+  }
+  @keyframes float{
+    from{transform:translate(0,0) rotate(var(--r0,-5deg))}
+    to  {transform:translate(var(--dx,5px),-10px) rotate(var(--r1,6deg))}
+  }
+
+  /* ============ โครงหน้า (การ์ดกว้าง 420px เท่าในรูป iPad) ============ */
+  .page{position:relative;z-index:1;max-width:420px;margin:0 auto;text-align:center}
+
+  .tag{font-size:17px;font-weight:400;line-height:24px;letter-spacing:.02em;color:var(--brown-title)}
+  h1{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    margin-top:5px;
+    font-size:26px;font-weight:700;line-height:38px;
+    color:var(--pink);
+  }
+  .h-heart{width:22px;height:22px;color:#F08DB6;flex:none}
+  .sub{font-size:17px;font-weight:300;line-height:24px;color:var(--tan)}
+
+  .card{
+    position:relative;
+    margin-top:26px;
+    padding:15px 29px 29px;
+    background:var(--card);
+    border-radius:40px;
+    box-shadow:0 18px 50px rgba(240,111,167,.16),0 2px 8px rgba(240,111,167,.08);
+  }
+  .card-heart{
+    position:absolute;left:-4px;top:-13px;width:30px;height:30px;color:#F48DB8;
+    animation:float 5.5s ease-in-out infinite alternate;
+  }
+  .card-star{
+    position:absolute;right:-11px;top:300px;width:22px;height:22px;color:#F48DB8;
+    animation:float 6s ease-in-out -2s infinite alternate;
+  }
+
+  /* ============ กรอบรูป 390px + รูป 370px + เส้นประวิ่งรอบ ============ */
+  .frame{position:relative;margin:0 -14px;padding:10px}
+  .frame::before{               /* สำรอง: ถ้า JS ไม่ทำงานจะเห็นเส้นประนิ่งๆ แทน */
+    content:"";position:absolute;inset:0;
+    border:3px dashed var(--dash);border-radius:26px;
+  }
+  .frame.ready::before{display:none}
+  .frame-border{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .frame-border rect{
+    fill:none;stroke:var(--dash);stroke-width:3;stroke-linecap:round;
+    animation:march 1.4s linear infinite;
+  }
+  @keyframes march{to{stroke-dashoffset:calc(var(--period) * -1)}}
+
+  .photo{
+    position:relative;aspect-ratio:1/1;overflow:hidden;
+    border-radius:20px;background:#5A4038;
+  }
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo.missing img{display:none}
+  .photo.missing::after{
+    content:"วางไฟล์ 2165_20260424221634.jpg\Aไว้ข้างๆ index.html นะ";
+    white-space:pre-line;
+    position:absolute;inset:0;display:grid;place-items:center;
+    padding:20px;color:#F9D5E4;font-size:15px;line-height:1.7;
+  }
+
+  /* ============ ข้อความใต้รูป ============ */
+  .lead{margin-top:24px;font-size:17px;font-weight:500;line-height:27px;color:var(--brown)}
+  .inline-star{display:inline-block;width:15px;height:15px;color:#F37BAE;vertical-align:-1px;margin-left:5px}
+  .name-chip{
+    position:relative;display:inline-block;vertical-align:middle;
+    padding:0 11px;margin:-2px 6px;
+    font-weight:600;line-height:27px;color:var(--pink);
+    background:var(--pink-pale);border:1.5px solid var(--pink-soft);border-radius:10px;
+  }
+  .name-chip .tiny-heart{position:absolute;right:-20px;top:-7px;width:14px;height:14px;color:#F26BA6}
+
+  .pill-note{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:14px;height:37px;padding:0 18px;
+    font-size:13px;color:var(--brown);
+    background:#FFF7FA;border:1.5px solid var(--pink-soft);border-radius:999px;
+  }
+  .pill-note svg{width:13px;height:13px;flex:none}
+  .pill-note .i-qr{color:#E28AB1}
+  .pill-note .i-copy{color:#9A6A57}
+
+  /* ============ ช่องทางชำระเงิน ============ */
+  .divider{
+    display:flex;align-items:center;gap:12px;
+    margin:28px 0 26px;
+    font-size:14px;font-weight:500;line-height:20px;color:#F17DAF;
+  }
+  .divider::before,.divider::after{content:"";flex:1;height:1.5px;background:var(--pink-soft);border-radius:2px}
+
+  .pay-card{
+    position:relative;overflow:hidden;
+    margin-bottom:17px;padding:21px 21px 16px;
+    border-radius:28px;color:#fff;text-align:left;
+  }
+  .pay-card.brown{
+    background:linear-gradient(145deg,#BC957B 0%,#9C6E4D 100%);
+    box-shadow:0 8px 18px rgba(150,100,70,.26);
+  }
+  .pay-card.pink{
+    background:linear-gradient(160deg,#FFA3C8 0%,#FF87B7 100%);
+    box-shadow:0 8px 18px rgba(255,120,170,.28);
+  }
+  .pay-card .bg-star{position:absolute}
+  .brown .bg-star{width:100px;height:100px;right:-14px;bottom:-26px;color:rgba(120,72,42,.32)}
+  .pink  .bg-star{width:85px;height:85px;left:-18px;top:-22px;color:rgba(255,255,255,.26)}
+
+  .pay-row{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .pay-chip{
+    height:33px;padding:0 13px;
+    font-weight:600;font-size:16px;line-height:33px;
+    background:rgba(255,255,255,.28);border-radius:999px;
+  }
+  .copy{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-width:91px;height:34px;padding:0 16px;
+    font-weight:600;font-size:16px;white-space:nowrap;
+    color:var(--copy-text);background:#fff;
+    border:0;border-radius:999px;cursor:pointer;
+    box-shadow:0 2px 6px rgba(0,0,0,.08);
+    transition:transform .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .copy:hover{transform:translateY(-1px)}
+  .copy:active{transform:scale(.96)}
+  .copy svg{width:13px;height:13px;flex:none}
+  .copy.done{color:#D2548F}
+
+  .pay-label{position:relative;margin-top:20px;font-size:14px;line-height:1.4;opacity:.92}
+  .pay-value{
+    position:relative;
+    font-weight:700;font-size:24px;
+    letter-spacing:.08em;line-height:1.3;
+  }
+
+  /* ============ กล่องแจ้งเตือน ============ */
+  .notice{position:relative;display:flex;gap:12px;text-align:left;margin-bottom:17px}
+  .n-ico{
+    flex:none;width:27px;height:27px;border-radius:50%;
+    display:grid;place-items:center;background:#fff;
+  }
+  .n-ico svg{width:13px;height:13px}
+  .n-title{font-size:16px;font-weight:600;line-height:22px;color:var(--brown);text-wrap:balance}
+  .n-title .hl{color:var(--pink);font-weight:700}
+  .n-sub{font-size:14px;line-height:20px;color:var(--tan)}
+  .n-sub svg{display:inline-block;width:12px;height:12px;color:#F26BA6;vertical-align:-1px;margin-left:2px}
+  .nw{white-space:nowrap}
+
+  /* สำคัญ (กรอบประ ชมพู) */
+  .notice.warn{
+    overflow:hidden;align-items:flex-start;
+    padding:15px;
+    background:var(--pink-pale);
+    border:2px dashed #F58DB9;border-radius:22px;
+  }
+  .notice.warn .n-ico{width:26px;height:26px;background:#FF8DBB}
+  .notice.warn .n-ico svg{width:14px;height:14px;color:#fff}
+  /* โดดดึ๋งๆ เบาๆ: ขึ้นสูงสุด 4px และเหลือที่ว่างในกล่อง 15px จึงไม่ล้นขอบ */
+  .bounce{
+    transform-origin:50% 100%;
+    animation:boing 2.4s ease-in-out infinite;
+  }
+  @keyframes boing{
+    0%,52%,100%{transform:translateY(0) scale(1,1)}
+    8%  {transform:translateY(0)      scale(1.07,.92)}
+    20% {transform:translateY(-4px)   scale(.95,1.06)}
+    32% {transform:translateY(0)      scale(1.05,.94)}
+    42% {transform:translateY(-1.5px) scale(.99,1.02)}
+    48% {transform:translateY(0)      scale(1,1)}
+  }
+  .badge{
+    display:inline-block;margin-bottom:3px;padding:0 10px;
+    font-size:11px;font-weight:600;line-height:17px;color:#fff;
+    background:var(--pink-strong);border-radius:999px;
+  }
+  .notice.warn .n-title{font-size:17px;line-height:24px}
+  .chip2{
+    display:inline-block;vertical-align:middle;
+    padding:0 9px;margin:-2px 2px;
+    font-size:15px;font-weight:600;line-height:20px;color:var(--pink);
+    background:#fff;border:1.5px solid var(--pink-soft);border-radius:10px;
+  }
+  .notice.warn .n-sub{color:#D08EA6;font-size:11.5px;line-height:16px}
+  .warn-heart{
+    position:absolute;right:-8px;bottom:-12px;width:44px;height:44px;
+    color:#FBD0E0;opacity:.9;pointer-events:none;
+  }
+  .notice.warn .body{position:relative;z-index:1}
+
+  .notice.soft{
+    align-items:flex-start;padding:11px 15px;
+    background:#FDF6F1;border:1.5px solid #EFE2DA;border-radius:22px;
+  }
+  .notice.soft .n-ico svg{color:#F078A8}
+
+  .notice.slip{
+    align-items:flex-start;padding:11px 15px;
+    background:#FFFAFC;border:1.5px solid #F7B6D0;border-radius:22px;
+  }
+  .notice.slip .n-ico svg{color:#F078A8}
+  .notice.soft .n-sub,.notice.slip .n-sub{line-height:18px}
+
+  /* ============ ท้ายหน้า ============ */
+  footer{position:relative;z-index:1;margin-top:22px;text-align:center}
+  .reply{
+    display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;
+    font-size:12.5px;line-height:18px;color:#D9A394;
+  }
+  .reply svg{width:15px;height:15px;color:#F08DB6;flex:none}
+  .tysm{margin-top:6px;font-weight:300;font-size:11.5px;line-height:16px;letter-spacing:.06em;color:#E5AFC0}
+
+  /* ============ มือถือ (จอแคบกว่าการ์ด 420px) ============ */
+  @media (max-width:460px){
+    .card{padding:15px 22px 26px;border-radius:36px}
+    .frame{margin:0 -10px}
+    .card-star{display:none}
+  }
+  @media (max-width:520px){
+    .deco.sm-hide{display:none}
+  }
+  @media (max-width:360px){
+    h1{font-size:23px}
+    .pay-value{font-size:22px}
+    .lead{font-size:15.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important}
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ไอคอนที่ใช้ซ้ำ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></symbol>
+  <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/></symbol>
+</svg>
+
+<!-- หัวใจ/ดาว/จุด ลอยพื้นหลัง
+     --x --y = จุดกึ่งกลาง (เปอร์เซ็นต์ของหน้าจอ), --s = ขนาด(px), --c = สี -->
+<div class="deco-layer" aria-hidden="true">
+  <svg class="deco" style="--x:11.4%;--y:7.7%;--s:26px;--c:#F37BAE;--d:5s"><use href="#i-star"/></svg>
+  <svg class="deco sm-hide" style="--x:26.7%;--y:9.6%;--s:11px;--c:#F6A3C6;--d:7s;--delay:-2s"><use href="#i-dot"/></svg>
+  <svg class="deco" style="--x:80.3%;--y:4%;--s:15px;--c:#fff;--d:6s;--delay:-1s"><use href="#i-star"/></svg>
+  <svg class="deco" style="--x:90.4%;--y:11%;--s:33px;--c:#F8B4CD;--d:6.5s;--delay:-3s"><use href="#i-heart"/></svg>
+  <svg class="deco" style="--x:3%;--y:17%;--s:22px;--c:#FBE4EE;--d:7s;--delay:-4s"><use href="#i-heart"/></svg>
+  <svg class="deco" style="--x:1.5%;--y:43.7%;--s:40px;--c:#F9D3E2;--d:8s;--delay:-1.5s"><use href="#i-heart"/></svg>
+  <svg class="deco" style="--x:97%;--y:52%;--s:20px;--c:#F48DB8;--d:5.5s;--delay:-2.5s"><use href="#i-star"/></svg>
+  <svg class="deco" style="--x:94.3%;--y:78.8%;--s:11px;--c:#F7B4CD;--d:7s;--delay:-5s"><use href="#i-dot"/></svg>
+  <svg class="deco" style="--x:12.5%;--y:87.6%;--s:27px;--c:#F8BDD3;--d:6s;--delay:-3.5s"><use href="#i-heart"/></svg>
+  <svg class="deco" style="--x:83.8%;--y:90.8%;--s:21px;--c:#fff;--d:6.5s;--delay:-0.5s"><use href="#i-star"/></svg>
+</div>
+
+<main class="page">
+
+  <header>
+    <p class="tag"># PLARAA</p>
+    <h1>
+      <svg class="h-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+      <span>สนับสนุนปลาร้า</span>
+      <svg class="h-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+    </h1>
+    <p class="sub">ค่ายาแก้ปวดหลัง</p>
+  </header>
+
+  <section class="card">
+    <svg class="card-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+    <svg class="card-star" aria-hidden="true"><use href="#i-star"/></svg>
+
+    <!-- กรอบรูป: เส้นประเคลื่อนที่วนรอบ -->
+    <div class="frame" id="frame">
+      <svg class="frame-border" id="frameSvg" aria-hidden="true"><rect id="frameRect"/></svg>
+      <div class="photo" id="photo">
+        <img id="photoImg" src="2165_20260424221634.jpg" alt="QR Code และข้อมูลการชำระเงินของไปรยา">
+      </div>
+    </div>
+
+    <p class="lead">
+      ธนาคารสแกนพร้อมเพย์ได้เลยนะคะตัวเอง
+      <svg class="inline-star" aria-hidden="true"><use href="#i-star"/></svg><br>
+      ชื่อบัญชี
+      <span class="name-chip">ไปรยา<svg class="tiny-heart" aria-hidden="true"><use href="#i-heart"/></svg></span>
+      เท่านั้นนะคะ
+    </p>
+
+    <div class="pill-note">
+      <svg class="i-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h2.5v2.5M21 14v.01M14 21h.01M17.5 21H21v-2.5"/></svg>
+      <span>กดค้างเพื่อเซฟรูปได้เลยนะคะ</span>
+      <svg class="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+    </div>
+
+    <div class="divider"><span>ช่องทางชำระเงิน</span></div>
+
+    <!-- เลขบัญชี: คัดลอกแล้วได้ 0624238671 (ไม่มี -) -->
+    <article class="pay-card brown">
+      <svg class="bg-star" aria-hidden="true"><use href="#i-star"/></svg>
+      <div class="pay-row">
+        <span class="pay-chip">TrueMoney</span>
+        <button class="copy" type="button" data-copy="0624238671" aria-label="คัดลอกเลขบัญชี">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+          <span>คัดลอก</span>
+        </button>
+      </div>
+      <p class="pay-label">เลขบัญชี</p>
+      <p class="pay-value">062-423-8671</p>
+    </article>
+
+    <!-- ชื่อบัญชี: คัดลอกแล้วได้ Praiya A. -->
+    <article class="pay-card pink">
+      <svg class="bg-star" aria-hidden="true"><use href="#i-star"/></svg>
+      <div class="pay-row">
+        <span class="pay-chip">TrueMoney</span>
+        <button class="copy" type="button" data-copy="Praiya A." aria-label="คัดลอกชื่อบัญชี">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>
+          <span>คัดลอก</span>
+        </button>
+      </div>
+      <p class="pay-label">ชื่อบัญชี</p>
+      <p class="pay-value">PRAIYA A.</p>
+    </article>
+
+    <!-- สำคัญ: ไอคอนเตือนโดดดึ๋งๆ -->
+    <section class="notice warn">
+      <svg class="warn-heart" aria-hidden="true"><use href="#i-heart"/></svg>
+      <div class="n-ico bounce">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8L2.9 19.6h18.2L12 3.8z"/><path d="M12 10.2v4.2M12 17.2v.01"/></svg>
+      </div>
+      <div class="body">
+        <span class="badge">สำคัญ</span>
+        <p class="n-title"><span class="hl">ก่อนกดโอน</span> เช็ค <span class="chip2">ชื่อ-เลข</span> <span class="nw">ด้วยน้า</span></p>
+        <p class="n-sub">โอนผิดไม่รับผิดชอบ กรุณาโอนใหม่หรือขอยกเลิกออร์เดอร์ได้ค่ะ</p>
+      </div>
+    </section>
+
+    <section class="notice soft">
+      <div class="n-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8L2.9 19.6h18.2L12 3.8z"/><path d="M12 10.2v4.2M12 17.2v.01"/></svg>
+      </div>
+      <div>
+        <p class="n-title">โอนผ่านธนาคารสแกนพร้อมเพย์ได้เลยคับ</p>
+        <p class="n-sub">ทางร้านยืนยันตัวตนเรียบร้อยแล้วงับ <svg aria-hidden="true"><use href="#i-heart"/></svg></p>
+      </div>
+    </section>
+
+    <section class="notice slip" style="margin-bottom:0">
+      <div class="n-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+      </div>
+      <div>
+        <p class="n-title">โอนแล้ว <span class="hl">แปะสลิปทุกครั้ง</span> นะคะ</p>
+        <p class="n-sub">เริ่มงานหรือดึงเมลเมื่อยอดเข้าเท่านั้นค่ะ <svg aria-hidden="true"><use href="#i-heart"/></svg></p>
+      </div>
+    </section>
+  </section>
+
+  <footer>
+    <p class="reply">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      <span>ปกติเค้าจะตอบกลับภายใน 5 นาทีนะคะ ( หากไม่ติดธุระ )</span>
+    </p>
+    <p class="tysm">TYSM FOR YOUR SUPPORT NA KAA</p>
+  </footer>
+
+</main>
+
+<script>
+/* ---------- 1) เส้นประเคลื่อนที่รอบรูป (เหมือนสายพานลำเลียง) ---------- */
+(function () {
+  var frame = document.getElementById('frame');
+  var svg   = document.getElementById('frameSvg');
+  var rect  = document.getElementById('frameRect');
+  var STROKE = 3, RADIUS = 26, TARGET_PERIOD = 32;   // ปรับความยาวเส้นประ/ช่องว่างได้ที่ TARGET_PERIOD
+
+  function draw() {
+    var w = frame.clientWidth, h = frame.clientHeight;
+    if (!w || !h) return;
+    var bw = w - STROKE, bh = h - STROKE;
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    rect.setAttribute('x', STROKE / 2);
+    rect.setAttribute('y', STROKE / 2);
+    rect.setAttribute('width', bw);
+    rect.setAttribute('height', bh);
+    rect.setAttribute('rx', RADIUS);
+    rect.setAttribute('ry', RADIUS);
+
+    // คำนวณให้เส้นประต่อกันพอดีรอบกรอบ ไม่มีรอยขาด
+    var perimeter = 2 * (bw - 2 * RADIUS) + 2 * (bh - 2 * RADIUS) + 2 * Math.PI * RADIUS;
+    var count  = Math.max(1, Math.round(perimeter / TARGET_PERIOD));
+    var period = perimeter / count;
+    var dash   = period * 0.6 - STROKE;              // หักความยาวปลายมนออก
+    rect.style.strokeDasharray = dash + ' ' + (period - dash);
+    rect.style.setProperty('--period', period + 'px');
+    frame.classList.add('ready');
+  }
+
+  draw();
+  if ('ResizeObserver' in window) new ResizeObserver(draw).observe(frame);
+  else window.addEventListener('resize', draw);
+})();
+
+/* ---------- 2) ถ้ายังไม่ได้วางไฟล์รูป ให้ขึ้นข้อความเตือนในกรอบ ---------- */
+(function () {
+  var photo = document.getElementById('photo');
+  var img   = document.getElementById('photoImg');
+  function miss() { photo.classList.add('missing'); }
+  img.addEventListener('error', miss);
+  if (img.complete && img.naturalWidth === 0) miss();
+})();
+
+/* ---------- 3) ปุ่มคัดลอก ---------- */
+(function () {
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; })
+        .catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    var label = btn.querySelector('span');
+    var original = label.textContent;
+    btn.addEventListener('click', function () {
+      copyText(btn.dataset.copy).then(function (ok) {
+        label.textContent = ok ? 'แล้ว ✓' : 'ไม่สำเร็จ';   // สั้นๆ เพื่อให้ปุ่มไม่เปลี่ยนขนาด
+        btn.classList.add('done');
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function () {
+          label.textContent = original;
+          btn.classList.remove('done');
+        }, 1600);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
